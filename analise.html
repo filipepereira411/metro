@@ -3,22 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Análise de Rota (Estilo Google Maps) - Vale de Santarém &rarr; Lisboa</title>
-    
-    <!-- Leaflet CSS para o Mapa Interativo -->
-    <link rel="stylesheet" href="https://unpkg.com" />
-    
+    <title>Rede do Metropolitano de Lisboa - Diagrama Interativo</title>
     <style>
         :root {
-            --bg-color: #f1f5f9;
+            --bg-color: #f4f6f9;
             --card-bg: #ffffff;
-            --text-main: #0f172a;
+            --text-main: #1e293b;
             --text-muted: #64748b;
+            --azul: #0066b3;
+            --amarela: #f7b500;
+            --verde: #009b77;
+            --vermelha: #e30613;
             --google-blue: #1a73e8;
-            --google-blue-hover: #1557b0;
-            --linha-azul: #0066b3;
-            --linha-amarela: #f7b500;
-            --linha-vermelha: #e30613;
         }
 
         body {
@@ -29,265 +25,236 @@
             padding: 0;
             display: flex;
             flex-direction: column;
-            height: 100vh;
+            min-height: 100vh;
         }
 
-        /* Barra Superior Estilo Google Maps */
         .topbar {
             background: var(--card-bg);
-            padding: 12px 24px;
+            padding: 14px 24px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.08);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .topbar h1 {
             margin: 0;
-            font-size: 1.2rem;
+            font-size: 1.25rem;
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .nav-links a {
+        .nav-btn {
             text-decoration: none;
-            color: var(--google-blue);
-            font-weight: 500;
-            font-size: 0.9rem;
-            padding: 6px 12px;
-            border-radius: 6px;
-            background: #e8f0fe;
-        }
-
-        /* Layout Principal: Painel Lateral + Mapa */
-        .main-layout {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
-        }
-
-        .sidebar {
-            width: 390px;
-            background: var(--card-bg);
-            border-right: 1px solid #e2e8f0;
-            overflow-y: auto;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            z-index: 500;
-        }
-
-        #map {
-            flex: 1;
-            height: 100%;
-            width: 100%;
-        }
-
-        @media (max-width: 800px) {
-            .main-layout {
-                flex-direction: column;
-            }
-            .sidebar {
-                width: 100%;
-                height: 55%;
-                border-right: none;
-                border-bottom: 1px solid #e2e8f0;
-            }
-            #map {
-                height: 45%;
-            }
-        }
-
-        /* Cartões Internos */
-        .origin-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 14px;
-        }
-
-        .origin-header {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-muted);
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .telemetry-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            font-size: 0.85rem;
-        }
-
-        .route-option {
-            border: 2px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 12px 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-            background: #fff;
-        }
-
-        .route-option:hover {
-            border-color: #cbd5e1;
-        }
-
-        .route-option.active {
-            border-color: var(--google-blue);
-            background: #f8fbff;
-        }
-
-        .route-title {
-            font-weight: 600;
-            font-size: 0.95rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .route-meta {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        .dot {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-right: 6px;
-        }
-
-        .gmaps-btn {
-            display: block;
-            text-align: center;
             background: var(--google-blue);
             color: white;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 8px;
+            padding: 8px 16px;
+            border-radius: 6px;
             font-weight: 600;
             font-size: 0.9rem;
-            margin-top: 10px;
             transition: background 0.2s;
         }
 
-        .gmaps-btn:hover {
-            background: var(--google-blue-hover);
+        .nav-btn:hover {
+            background: #1557b0;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            max-width: 1300px;
+            width: 100%;
+            margin: 20px auto;
+            gap: 20px;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+            }
+        }
+
+        .diagram-card {
+            flex: 2;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .info-panel {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        svg {
+            width: 100%;
+            max-width: 780px;
+            height: auto;
+            background: #fdfdfc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .station-node {
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .station-node:hover circle {
+            r: 8;
+            stroke-width: 3.5;
+        }
+
+        .station-label {
+            font-size: 11px;
+            font-weight: 600;
+            fill: #1e293b;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .station-label:hover {
+            fill: var(--google-blue);
+            text-decoration: underline;
+        }
+
+        .hub-label {
+            font-size: 12px;
+            font-weight: 800;
+            fill: #0f172a;
+        }
+
+        .legend {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .color-box {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+
+        .detail-box {
+            background: #f8fafc;
+            border-left: 4px solid var(--google-blue);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 5px;
+            margin-bottom: 5px;
         }
     </style>
 </head>
 <body>
 
-    <div class="topbar">
-        <h1>📍 Análise Geográfica &amp; Transbordo Metro</h1>
-        <div class="nav-links">
-            <a href="metro.html">&larr; Abrir Diagrama metro.html</a>
-        </div>
-    </div>
+<div class="topbar">
+    <h1>🚇 Diagrama Interativo - Metropolitano de Lisboa</h1>
+    <a href="analise.html" class="nav-btn">📍 Ver Análise Google Maps (Vale de Santarém) &rarr;</a>
+</div>
 
-    <div class="main-layout">
-        <!-- Painel Lateral de Controlo -->
-        <div class="sidebar">
-            <div class="origin-card">
-                <div class="origin-header">Ponto de Partida (Vídeo)</div>
-                <div style="font-weight: 700; font-size: 1.05rem; margin-bottom: 8px;">Vale de Santarém, Portugal</div>
-                <div class="telemetry-grid">
-                    <div><strong>Hora:</strong> 13:27</div>
-                    <div><strong>Temp.:</strong> 16°C</div>
-                    <div><strong>Veículo:</strong> GT Line</div>
-                    <div><strong>Eixo:</strong> A1 / Linha Azambuja</div>
-                </div>
-            </div>
+<div class="main-container">
+    <!-- Área do Diagrama SVG -->
+    <div class="diagram-card">
+        <svg viewBox="0 0 800 620" xmlns="http://w3.org">
+            <!-- Rio Tejo (Base) -->
+            <path d="M 0 560 Q 400 540 800 570 L 800 620 L 0 620 Z" fill="#dbeafe" />
+            <text x="40" y="595" fill="#1d4ed8" font-size="13" font-weight="bold" opacity="0.7">RIO TEJO</text>
 
-            <div>
-                <div class="origin-header">Escolha o Destino / Interface Metro</div>
-                <div style="display: flex; flex-direction: column; gap: 10px;">
-                    
-                    <div class="route-option active" onclick="updateRoute('oriente', this)">
-                        <div class="route-title">
-                            <span><span class="dot" style="background: var(--linha-vermelha);"></span>Gare do Oriente</span>
-                            <span style="color: var(--google-blue); font-size: 0.85rem;">~68 km</span>
-                        </div>
-                        <div class="route-meta">A1 Sul &bull; Transbordo Linha Vermelha (Aeroporto / Saldanha)</div>
-                    </div>
+            <!-- Indicação Linha da Azambuja / Santarém (Topo Direito) -->
+            <path d="M 650 80 L 720 30" stroke="#64748b" stroke-width="2" stroke-dasharray="5,5" />
+            <text x="615" y="25" fill="#334155" font-size="11" font-weight="bold">🚆 Comboio CP: Azambuja / Santarém &uarr;</text>
 
-                    <div class="route-option" onclick="updateRoute('entrecampos', this)">
-                        <div class="route-title">
-                            <span><span class="dot" style="background: var(--linha-amarela);"></span>Entre Campos</span>
-                            <span style="color: var(--google-blue); font-size: 0.85rem;">~73 km</span>
-                        </div>
-                        <div class="route-meta">A1 / Eixo Norte-Sul &bull; Transbordo Linha Amarela (Centro)</div>
-                    </div>
+            <!-- LINHA AZUL (Reboleira -> Santa Apolónia) -->
+            <polyline points="70,180 230,180 390,340 490,440 490,515 620,515" fill="none" stroke="#0066b3" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
 
-                    <div class="route-option" onclick="updateRoute('santaapolonia', this)">
-                        <div class="route-title">
-                            <span><span class="dot" style="background: var(--linha-azul);"></span>Santa Apolónia</span>
-                            <span style="color: var(--google-blue); font-size: 0.85rem;">~75 km</span>
-                        </div>
-                        <div class="route-meta">A1 / Av. Infante D. Henrique &bull; Transbordo Linha Azul (Baixa)</div>
-                    </div>
+            <!-- LINHA AMARELA (Odivelas -> Rato) -->
+            <polyline points="420,40 420,410 350,410" fill="none" stroke="#f7b500" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
 
-                </div>
-            </div>
+            <!-- LINHA VERDE (Telheiras -> Cais do Sodré) -->
+            <polyline points="350,180 490,180 490,535 430,535" fill="none" stroke="#009b77" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
 
-            <div id="action-area" class="origin-card" style="background: #fff;">
-                <!-- Atualizado via JavaScript -->
-            </div>
-        </div>
+            <!-- LINHA VERMELHA (Aeroporto -> S. Sebastião) -->
+            <polyline points="540,120 650,120 650,240 530,330 390,330" fill="none" stroke="#e30613" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
 
-        <!-- Contentor do Mapa Interativo -->
-        <div id="map"></div>
-    </div>
+            <!-- ESTAÇÕES (Principais e Interfaces) -->
+            
+            <!-- Linha Azul -->
+            <g class="station-node" onclick="showStation('Reboleira', ['Azul'], 'Ligação CP Linha de Sintra')">
+                <circle cx="70" cy="180" r="6" fill="#fff" stroke="#0066b3" stroke-width="2.5"/>
+                <text x="50" y="165" class="station-label">Reboleira</text>
+            </g>
+            <g class="station-node" onclick="showStation('Colégio Militar/Luz', ['Azul'], 'Terminal Rodoviário / Centro Comercial')">
+                <circle cx="230" cy="180" r="6" fill="#fff" stroke="#0066b3" stroke-width="2.5"/>
+                <text x="175" y="165" class="station-label">Colégio Militar</text>
+            </g>
+            <g class="station-node" onclick="showStation('Jardim Zoológico', ['Azul'], 'Ligação CP Sete Rios / Terminal Rodoviário')">
+                <circle cx="290" cy="240" r="6" fill="#fff" stroke="#0066b3" stroke-width="2.5"/>
+                <text x="195" y="244" class="station-label">Jardim Zoológico</text>
+            </g>
+            <g class="station-node" onclick="showStation('S. Sebastião', ['Azul', 'Vermelha'], 'Interface Linha Azul e Vermelha')">
+                <circle cx="390" cy="335" r="8" fill="#fff" stroke="#0f172a" stroke-width="3"/>
+                <text x="305" y="340" class="hub-label">S. Sebastião</text>
+            </g>
+            <g class="station-node" onclick="showStation('Marquês de Pombal', ['Azul', 'Amarela'], 'Interface Central de Lisboa')">
+                <circle cx="420" cy="370" r="8" fill="#fff" stroke="#0f172a" stroke-width="3"/>
+                <text x="300" y="375" class="hub-label">Marquês de Pombal</text>
+            </g>
+            <g class="station-node" onclick="showStation('Baixa-Chiado', ['Azul', 'Verde'], 'Centro Histórico / Chiado')">
+                <circle cx="490" cy="485" r="8" fill="#fff" stroke="#0f172a" stroke-width="3"/>
+                <text x="505" y="489" class="hub-label">Baixa-Chiado</text>
+            </g>
+            <g class="station-node" onclick="showStation('Santa Apolónia', ['Azul'], 'INTERFACE CP: Terminal Comboios Santarém / Azambuja / Norte', 'santaapolonia')">
+                <circle cx="620" cy="515" r="8" fill="#fff" stroke="#0066b3" stroke-width="3.5"/>
+                <text x="580" y="538" class="hub-label" fill="#0066b3">Santa Apolónia 🚆</text>
+            </g>
 
-    <!-- Leaflet JS -->
-    <script src="https://unpkg.com"></script>
-    <script>
-        // Coordenadas reais
-        const originCoords = [39.1932, -8.7291]; // Vale de Santarém
-
-        const destinations = {
-            oriente: {
-                name: "Estação do Oriente (Metro Linha Vermelha)",
-                coords: [38.7678, -9.0991],
-                color: "#e30613",
-                timeCar: "45 - 55 min (via A1)",
-                timeTrain: "48 min (Comboio Regional CP)",
-                gmapsUrl: "https://google.com"
-            },
-            entrecampos: {
-                name: "Estação de Entre Campos (Metro Linha Amarela)",
-                coords: [38.7445, -9.1486],
-                color: "#f7b500",
-                timeCar: "50 - 65 min (via A1 e 2.ª Circular)",
-                timeTrain: "56 min (Comboio CP Linha da Azambuja)",
-                gmapsUrl: "https://google.com"
-            },
-            santaapolonia: {
-                name: "Estação de Santa Apolónia (Metro Linha Azul)",
-                coords: [38.7138, -9.1223],
-                color: "#0066b3",
-                timeCar: "55 - 70 min (via A1 e IC2)",
-                timeTrain: "55 min (Comboio Regional CP)",
-                gmapsUrl: "https://google.com"
-            }
-        };
-
-        // Inicializar Mapa
-        const map = L.map('map').setView([38.98, -8.92], 10);
-
-        // Camada de mapa limpo estilo Google Maps (CartoDB Voyager)
-        L.tileLayer('https://{s}://{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
-            maxZoom: 19
-        }).addTo(map);
-
-        // Marcador de Origem
-        const originMarker = L.marker(originCoords).addTo(map)
+            <!-- Linha Amarela -->
+            <g class="station-node" onclick="showStation('Odivelas', ['Amarela'], 'Terminal Norte Linha Amarela')">
+                <circle cx="420" cy="40" r="6" fill="#fff" stroke="#f7b500" stroke-width="2.5"/>
+                <text x="435" y="44" class="station-label">Odivelas</text>
+            </g>
+            <g class="station-node" onclick="showStation('Campo Grande', ['Amarela', 'Verde'], 'Interface Norte / Terminal Rodoviário')">
+                <circle cx="420" cy="180" r="8" fill="#fff" stroke="#0f172a" stroke-width="3"/>
+                <text x="425" y="168" class="hub-label">Campo Grande</text>
+            </g>
+            <g class="station-node" onclick="showStation('Entre Campos', ['Amarela'], 'INTERFACE CP: Ligação Direta Comboios Santarém / Azambuja', 'entrecampos')">
+                <circle cx="420" cy="255" r="8" fill="#fff" stroke="#f7b500" stroke-width="3.5"/>
+                <text x="320" y="259" class="hub-label" fill="#b45309">Entre Campos 🚆</text>
+            </g>
+            <g class="station-node" onclick="showStation('Saldanha', ['Amarela', 'Vermelha'], 'Interface Eixo Empresarial / Avenidas Novas')">
+    
